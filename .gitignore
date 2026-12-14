@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+.DS_Store
+
+# Supabase anahtarı depoya girmesin
+supabase.json

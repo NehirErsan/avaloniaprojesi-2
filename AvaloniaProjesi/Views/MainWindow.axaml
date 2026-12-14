@@ -1,0 +1,496 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AvaloniaProjesi.ViewModels"
+        xmlns:m="using:AvaloniaProjesi.Models"
+        xmlns:s="using:AvaloniaProjesi.Services"
+        xmlns:sys="using:System"
+        x:Class="AvaloniaProjesi.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="SubGuard - Abonelik ve Gider Yöneticisi"
+        Width="1360" Height="860" MinWidth="1160" MinHeight="700"
+        Background="{DynamicResource AppBackground}">
+
+  <DockPanel>
+
+    <!-- ================= ÜST BAR ================= -->
+    <Border DockPanel.Dock="Top" Padding="24,12" Background="{DynamicResource HeaderBackground}"
+            BorderBrush="{DynamicResource Gold}" BorderThickness="0,0,0,2">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="11"
+                Background="{DynamicResource Gold}" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource IconShield}" Width="21" Height="21" Foreground="#1F2A3D"/>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+          <TextBlock Text="SubGuard" Foreground="{DynamicResource Gold}" FontSize="21" FontWeight="Bold"/>
+          <TextBlock Text="Abonelik ve gider yöneticisi" Foreground="#A7B0BF" FontSize="12"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,24,0">
+          <PathIcon Data="{StaticResource IconCalendar}" Width="14" Height="14" Foreground="#A7B0BF"/>
+          <TextBlock Text="{Binding TodayText}" Foreground="#D0D6DF" FontSize="13"/>
+        </StackPanel>
+
+        <!-- Karanlık mod: yazılı etiket + anahtar -->
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource IconMoon}" Width="15" Height="15" Foreground="#D0D6DF"/>
+          <TextBlock Text="Karanlık mod" Foreground="#D0D6DF" FontSize="13" VerticalAlignment="Center"/>
+          <ToggleSwitch IsChecked="{Binding IsDarkMode}" OnContent="" OffContent="" MinWidth="0"
+                        AutomationProperties.Name="Karanlık mod"
+                        ToolTip.Tip="Açık ve karanlık tema arasında geçiş yap. Tercihin hatırlanır."/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ================= ALT BAR: mesaj, geri al, dosya ================= -->
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="24,0,24,12">
+      <Border Grid.Column="0" Padding="12,9" CornerRadius="10" Background="{Binding StatusBackground}"
+              IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusForeground}"
+                     FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" Classes="outline" Padding="10,4" Margin="12,0,0,0"
+                  IsVisible="{Binding CanUndo}" Command="{Binding UndoDeleteCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconUndo}"/>
+              <TextBlock Text="Geri al"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+      <TextBlock Grid.Column="1" Text="{Binding FileName}" Classes="muted" FontSize="11"
+                 VerticalAlignment="Center" Margin="16,0,0,0"
+                 ToolTip.Tip="{Binding FilePath}"/>
+    </Grid>
+
+    <!-- ================= ÜÇ SÜTUN ================= -->
+    <Grid ColumnDefinitions="420,*,350" Margin="24,18,24,12">
+
+      <!-- ===== SOL: arama, filtre, sıralama, liste ===== -->
+      <Border Grid.Column="0" Classes="card" Margin="0,0,18,0">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconbox">
+                <PathIcon Data="{StaticResource IconInbox}"/>
+              </Border>
+              <TextBlock Grid.Column="1" Text="Aboneliklerim" Classes="section"
+                         VerticalAlignment="Center" Margin="10,0,0,0"/>
+              <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center"
+                         Text="{Binding Filtered.Count, StringFormat='{}{0} kayıt'}"/>
+            </Grid>
+
+            <!-- Yaklaşan ödemeler özeti (kırmızı) -->
+            <Border IsVisible="{Binding HasUpcoming}" Background="{DynamicResource UrgentBackground}"
+                    BorderBrush="{DynamicResource UrgentBorder}" BorderThickness="1"
+                    CornerRadius="10" Padding="12,8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconClock}" Width="15" Height="15"
+                          Foreground="{DynamicResource UrgentText}"/>
+                <TextBlock Text="{Binding UpcomingText}" FontWeight="SemiBold" FontSize="13"
+                           Foreground="{DynamicResource UrgentText}"/>
+              </StackPanel>
+            </Border>
+
+            <TextBox Text="{Binding SearchText}" Watermark="Platform adına göre ara">
+              <TextBox.InnerLeftContent>
+                <PathIcon Data="{StaticResource IconSearch}" Width="15" Height="15"
+                          Margin="10,0,0,0" Foreground="{DynamicResource TextMuted}"/>
+              </TextBox.InnerLeftContent>
+            </TextBox>
+
+            <Grid ColumnDefinitions="*,*">
+              <ComboBox Grid.Column="0" HorizontalAlignment="Stretch" Margin="0,0,4,0"
+                        ItemsSource="{Binding CategoryFilters}"
+                        SelectedItem="{Binding SelectedCategoryFilter, Mode=TwoWay}"
+                        ToolTip.Tip="Kategoriye göre filtrele"/>
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" Margin="4,0,0,0"
+                        ItemsSource="{Binding StatusFilters}"
+                        SelectedItem="{Binding SelectedStatusFilter, Mode=TwoWay}"
+                        ToolTip.Tip="Duruma göre filtrele"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,*">
+              <TextBlock Text="Sırala" Classes="muted" VerticalAlignment="Center" Margin="2,0,10,0"/>
+              <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding SortOptions}"
+                        SelectedItem="{Binding SelectedSort, Mode=TwoWay}"/>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto">
+              <Button Grid.Column="1" Classes="outline" Padding="12,6"
+                      Command="{Binding ClearFiltersCommand}"
+                      ToolTip.Tip="Aramayı, filtreleri ve sıralamayı sıfırla">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconClose}"/>
+                  <TextBlock Text="Temizle"/>
+                </StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+
+          <Panel>
+            <ListBox ItemsSource="{Binding Filtered}"
+                     SelectedItem="{Binding SelectedSubscription, Mode=TwoWay}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="m:Subscription">
+                  <Border Background="{Binding RowBackground}" BorderBrush="{Binding RowBorder}"
+                          BorderThickness="1.5" CornerRadius="10" Padding="10">
+                  <Grid ColumnDefinitions="Auto,*,Auto" Opacity="{Binding RowOpacity}"
+                        ToolTip.Tip="{Binding ToolTipText}">
+                    <!-- Kategori renginde baş harf -->
+                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="11"
+                            Background="{Binding CategoryBrush}" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Initial}" Foreground="#FAFAFA" FontWeight="Bold"
+                                 FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="{Binding Name}" FontWeight="{Binding NameWeight}"
+                                 Foreground="{Binding NameForeground}"
+                                 TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding DetailText}" FontSize="12"
+                                 Foreground="{Binding DetailForeground}"
+                                 TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="4">
+                      <TextBlock Text="{Binding PriceText}" FontWeight="SemiBold"
+                                 Foreground="{Binding PriceForeground}"
+                                 FontSize="13" HorizontalAlignment="Right"/>
+                      <Border Background="{Binding BadgeBackground}" CornerRadius="8"
+                              Padding="8,2" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding BadgeText}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{Binding BadgeForeground}"/>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Liste boşken -->
+            <StackPanel IsVisible="{Binding IsListEmpty}" VerticalAlignment="Center"
+                        HorizontalAlignment="Center" Spacing="10" Margin="20">
+              <PathIcon Data="{StaticResource IconInbox}" Width="40" Height="40"
+                        Foreground="{DynamicResource TextMuted}"/>
+              <TextBlock Text="{Binding EmptyText}" Classes="muted" FontSize="13"
+                         TextAlignment="Center" TextWrapping="Wrap" MaxWidth="260"/>
+            </StackPanel>
+          </Panel>
+        </DockPanel>
+      </Border>
+
+      <!-- ===== ORTA: form ===== -->
+      <Border Grid.Column="1" Classes="card" Margin="0,0,18,0">
+        <ScrollViewer>
+          <StackPanel Spacing="2">
+
+            <!-- Başlık: "Yeni abonelik" veya "Düzenle: Spotify" -->
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Border Classes="iconbox">
+                <PathIcon Data="{StaticResource IconEdit}"/>
+              </Border>
+              <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding FormTitle}" Classes="section" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="Zorunlu alanlar * ile işaretli." Classes="muted"/>
+              </StackPanel>
+              <Border Grid.Column="2" IsVisible="{Binding IsEditing}" Background="{DynamicResource RowSelected}"
+                      BorderBrush="{DynamicResource Gold}" BorderThickness="1"
+                      CornerRadius="10" Padding="10,3" VerticalAlignment="Center">
+                <TextBlock Text="Düzenleme modu" FontSize="11" FontWeight="SemiBold" Classes="primary"/>
+              </Border>
+            </Grid>
+
+            <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,12,0,4"/>
+
+            <!-- Platform adı -->
+            <TextBlock Text="PLATFORM ADI *" Classes="label"/>
+            <TextBox Text="{Binding FormName}" Watermark="Örnek: Netflix"/>
+            <TextBlock Text="{Binding NameError}" Classes="error"
+                       IsVisible="{Binding NameError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+            <!-- Kategori + Durum -->
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Grid.Column="0" Margin="0,0,8,0" Spacing="2">
+                <TextBlock Text="KATEGORİ *" Classes="label"/>
+                <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Kategori seçin"
+                          ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding FormCategory, Mode=TwoWay}"/>
+                <TextBlock Text="{Binding CategoryError}" Classes="error"
+                           IsVisible="{Binding CategoryError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="2">
+                <TextBlock Text="DURUM *" Classes="label"/>
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Statuses}"
+                          SelectedItem="{Binding FormStatus, Mode=TwoWay}"
+                          ToolTip.Tip="Duraklatılan ve iptal edilen abonelikler toplama katılmaz"/>
+                <TextBlock Text="{Binding StatusError}" Classes="error"
+                           IsVisible="{Binding StatusError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              </StackPanel>
+            </Grid>
+
+            <!-- Ücret + Dönem -->
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Grid.Column="0" Margin="0,0,8,0" Spacing="2">
+                <TextBlock Text="ÜCRET *" Classes="label"/>
+                <TextBox Text="{Binding FormPrice}" Watermark="Örnek: 229,99">
+                  <TextBox.InnerRightContent>
+                    <TextBlock Text="₺" Margin="0,0,12,0" VerticalAlignment="Center"
+                               FontWeight="SemiBold" Foreground="{DynamicResource TextMuted}"/>
+                  </TextBox.InnerRightContent>
+                </TextBox>
+                <TextBlock Text="{Binding PriceError}" Classes="error"
+                           IsVisible="{Binding PriceError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="2">
+                <TextBlock Text="ÖDEME DÖNEMİ *" Classes="label"/>
+                <ComboBox HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Periods}"
+                          SelectedItem="{Binding FormPeriod, Mode=TwoWay}"
+                          ToolTip.Tip="Ücret bu dönem için ödenen tutardır. Toplamlar aylık karşılığa çevrilir."/>
+                <TextBlock Text="{Binding PeriodError}" Classes="error"
+                           IsVisible="{Binding PeriodError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              </StackPanel>
+            </Grid>
+
+            <!-- Başlangıç tarihi + Ödeme yöntemi -->
+            <Grid ColumnDefinitions="*,*">
+              <StackPanel Grid.Column="0" Margin="0,0,8,0" Spacing="2">
+                <TextBlock Text="İLK ÖDEME TARİHİ *" Classes="label"/>
+                <CalendarDatePicker HorizontalAlignment="Stretch"
+                                    SelectedDate="{Binding FormStartDate, Mode=TwoWay}"
+                                    ToolTip.Tip="Sonraki ödemeler bu tarihten itibaren dönem dönem hesaplanır"/>
+                <TextBlock Text="{Binding StartDateError}" Classes="error"
+                           IsVisible="{Binding StartDateError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="2">
+                <TextBlock Text="ÖDEME YÖNTEMİ" Classes="label"/>
+                <TextBox Text="{Binding FormPaymentMethod}" Watermark="Örnek: Garanti kartı"
+                         ToolTip.Tip="Kartın adını yazın, kart numarasını yazmayın"/>
+                <TextBlock Text="{Binding PaymentMethodError}" Classes="error"
+                           IsVisible="{Binding PaymentMethodError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+              </StackPanel>
+            </Grid>
+
+            <!-- Not -->
+            <TextBlock Text="NOT" Classes="label"/>
+            <TextBox Text="{Binding FormNote}" AcceptsReturn="True" TextWrapping="Wrap" Height="56"
+                     Watermark="Örnek: Aile paketi, öğrenci indirimi"/>
+            <TextBlock Text="{Binding NoteError}" Classes="error"
+                       IsVisible="{Binding NoteError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+            <Border Height="1" Background="{DynamicResource CardBorder}" Margin="0,14,0,12"/>
+
+            <!-- Ekleme modu butonları -->
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsAdding}">
+              <Button Classes="primary" Command="{Binding AddCommand}"
+                      ToolTip.Tip="Formdaki aboneliği listeye ekle">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconPlus}"/>
+                  <TextBlock Text="Ekle"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="outline" Command="{Binding ClearFormFieldsCommand}"
+                      ToolTip.Tip="Formdaki yazıları temizle">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconClose}"/>
+                  <TextBlock Text="Formu temizle"/>
+                </StackPanel>
+              </Button>
+            </StackPanel>
+
+            <!-- Düzenleme modu butonları (seçim yokken görünmez, komutlar da pasif) -->
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsEditing}">
+              <Button Classes="primary" Command="{Binding UpdateCommand}"
+                      ToolTip.Tip="Seçili aboneliği formdaki bilgilerle güncelle">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconSave}"/>
+                  <TextBlock Text="Güncelle"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="danger" Command="{Binding AskDeleteCommand}"
+                      ToolTip.Tip="Seçili aboneliği sil (onay istenir)">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconDelete}"/>
+                  <TextBlock Text="Sil"/>
+                </StackPanel>
+              </Button>
+              <Button Classes="outline" Command="{Binding CancelEditCommand}"
+                      ToolTip.Tip="Düzenlemeden çık, yeni kayıt moduna dön">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Data="{StaticResource IconClose}"/>
+                  <TextBlock Text="Vazgeç"/>
+                </StackPanel>
+              </Button>
+            </StackPanel>
+
+            <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="{Binding IsAdding}"
+                       Text="İpucu: Bir aboneliği düzenlemek için soldaki listeden seç."/>
+
+            <!-- Silme onayı -->
+            <Border IsVisible="{Binding IsDeleteConfirmVisible}"
+                    Background="{DynamicResource ConfirmBackground}"
+                    BorderBrush="{DynamicResource ConfirmBorder}" BorderThickness="1"
+                    Padding="14" CornerRadius="10" Margin="0,12,0,0">
+              <Grid ColumnDefinitions="Auto,*">
+                <PathIcon Data="{StaticResource IconAlert}" Width="20" Height="20"
+                          VerticalAlignment="Top" Foreground="{DynamicResource ConfirmText}"/>
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="8">
+                  <TextBlock Text="Bu abonelik silinsin mi?" FontWeight="Bold"
+                             Foreground="{DynamicResource ConfirmText}"/>
+                  <TextBlock Text="{Binding SelectedSubscription.Name}" TextWrapping="Wrap"
+                             Foreground="{DynamicResource ConfirmText}"/>
+                  <TextBlock Text="Sildikten sonra birkaç saniye 'Geri al' ile geri getirebilirsin."
+                             FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource ConfirmText}"/>
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="danger" Content="Evet, sil" Command="{Binding ConfirmDeleteCommand}"/>
+                    <Button Classes="outline" Content="Vazgeç" Command="{Binding CancelDeleteCommand}"/>
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Veri: dışa aktar + bulut -->
+            <Border Background="{DynamicResource CloudBackground}" BorderBrush="{DynamicResource CloudBorder}"
+                    BorderThickness="1" CornerRadius="10" Padding="14" Margin="0,18,0,0">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*">
+                  <PathIcon Data="{StaticResource IconCloud}" Width="20" Height="20"
+                            VerticalAlignment="Center" Foreground="{DynamicResource CloudText}"/>
+                  <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                    <TextBlock Text="Verilerin" FontWeight="SemiBold" Foreground="{DynamicResource CloudText}"/>
+                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource CloudText}"
+                               Text="Asıl kayıt bu bilgisayardaki JSON dosyası. Supabase açıksa açılışta oradaki kayıtlar otomatik alınır ve her işlem oraya da yedeklenir."/>
+                  </StackPanel>
+                </Grid>
+                <WrapPanel>
+                  <Button Classes="outline" Margin="0,0,8,0" Command="{Binding ExportCsvCommand}"
+                          ToolTip.Tip="Tüm abonelikleri masaüstüne Excel'de açılan CSV olarak kaydet">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconExport}"/>
+                      <TextBlock Text="CSV olarak dışa aktar"/>
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="outline" IsVisible="{Binding CloudEnabled}"
+                          Command="{Binding SyncCloudCommand}"
+                          ToolTip.Tip="Supabase'de olup bu bilgisayarda olmayan kayıtları şimdi al">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconDownload}"/>
+                      <TextBlock Text="Supabase ile eşitle"/>
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- ===== SAĞ: özet (tek kaydırma alanı) ===== -->
+      <ScrollViewer Grid.Column="2">
+        <StackPanel Spacing="14">
+
+          <!-- Toplam gider -->
+          <Border CornerRadius="14" Padding="20" Background="{DynamicResource TotalCardBackground}"
+                  BorderBrush="#40D9AE4E" BorderThickness="1">
+            <StackPanel Spacing="4">
+              <TextBlock Text="AYLIK TOPLAM GİDER" Foreground="#A7B0BF" FontSize="11" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding MonthlyTotalText}" Foreground="#E2C27A" FontSize="30" FontWeight="Bold"/>
+              <TextBlock Text="Sadece aktif abonelikler, yıllık olanlar aylığa çevrildi" Foreground="#A7B0BF" FontSize="11"/>
+              <Border Height="1" Background="#26FFFFFF" Margin="0,10"/>
+              <Grid ColumnDefinitions="*,*">
+                <StackPanel>
+                  <TextBlock Text="YILLIK" Foreground="#A7B0BF" FontSize="10" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding YearlyTotalText}" Foreground="#E3E7ED" FontWeight="SemiBold"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="ABONELİK" Foreground="#A7B0BF" FontSize="10" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding ActiveCountText}" Foreground="#E3E7ED" FontWeight="SemiBold"/>
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="{Binding MostExpensiveText}" Foreground="#D0D6DF" FontSize="12"
+                         TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+          </Border>
+
+          <!-- Bütçe -->
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Classes="iconbox">
+                  <PathIcon Data="{StaticResource IconWallet}"/>
+                </Border>
+                <TextBlock Text="Aylık bütçe" Classes="section" VerticalAlignment="Center"/>
+              </StackPanel>
+              <TextBlock Text="{Binding BudgetText}" FontSize="12" Classes="secondary" TextWrapping="Wrap"/>
+              <ProgressBar IsVisible="{Binding HasBudget}" Value="{Binding BudgetPercent}" Maximum="100"
+                           Height="8" MinWidth="0" Foreground="{Binding BudgetBrush}"
+                           Background="{DynamicResource TrackBackground}"/>
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox Text="{Binding BudgetInput}" Watermark="Örnek: 3000" Margin="0,0,8,0">
+                  <TextBox.InnerRightContent>
+                    <TextBlock Text="₺" Margin="0,0,12,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextMuted}"/>
+                  </TextBox.InnerRightContent>
+                </TextBox>
+                <Button Grid.Column="1" Classes="soft" Content="Kaydet" Command="{Binding SaveBudgetCommand}"
+                        ToolTip.Tip="Boş bırakıp kaydedersen bütçe kaldırılır"/>
+              </Grid>
+              <TextBlock Text="{Binding BudgetError}" Classes="error"
+                         IsVisible="{Binding BudgetError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
+          </Border>
+
+          <!-- Öneriler -->
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Classes="iconbox">
+                  <PathIcon Data="{StaticResource IconBulb}"/>
+                </Border>
+                <TextBlock Text="Öneriler" Classes="section" VerticalAlignment="Center"/>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding Insights}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="sys:String">
+                    <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                      <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource Gold}"
+                              VerticalAlignment="Top" Margin="0,7,0,0"/>
+                      <TextBlock Grid.Column="1" Text="{Binding}" FontSize="12" TextWrapping="Wrap"
+                                 Classes="primary" Margin="10,0,0,0"/>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <!-- Kategori dağılımı -->
+          <Border Classes="card">
+            <StackPanel Spacing="12">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Border Classes="iconbox">
+                  <PathIcon Data="{StaticResource IconPie}"/>
+                </Border>
+                <TextBlock Text="Kategorilere göre" Classes="section" VerticalAlignment="Center"/>
+              </StackPanel>
+              <ItemsControl ItemsSource="{Binding CategoryStats}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="s:CategoryStat">
+                    <StackPanel Margin="0,0,0,10" Spacing="5">
+                      <TextBlock Text="{Binding Text}" FontSize="12" Classes="primary"/>
+                      <ProgressBar Value="{Binding Percent}" Maximum="100" Height="8" MinWidth="0"
+                                   Foreground="{Binding Brush}" Background="{DynamicResource TrackBackground}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+      </ScrollViewer>
+
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,304 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AvaloniaProjesi.App"
+             RequestedThemeVariant="Light">
+
+    <!-- ============ RENKLER: Lacivert ve altın ============
+         Her renk iki kez tanımlı: açık mod (Light) ve karanlık mod (Dark).
+         Ekranda {DynamicResource Ad} ile kullanılır; mod değişince renk kendiliğinden değişir. -->
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBackground" Color="#F3F4F7"/>
+                    <SolidColorBrush x:Key="CardBackground" Color="#FCFCFD"/>
+                    <SolidColorBrush x:Key="CardBorder" Color="#E4E7EC"/>
+                    <SolidColorBrush x:Key="HeaderBackground" Color="#2B3650"/>
+                    <SolidColorBrush x:Key="Gold" Color="#D9AE4E"/>
+                    <SolidColorBrush x:Key="GoldHover" Color="#C99D3D"/>
+                    <SolidColorBrush x:Key="TextPrimary" Color="#2A3342"/>
+                    <SolidColorBrush x:Key="TextSecondary" Color="#5A6475"/>
+                    <SolidColorBrush x:Key="TextMuted" Color="#717B8C"/>
+                    <SolidColorBrush x:Key="RowBackground" Color="#F6F7F9"/>
+                    <SolidColorBrush x:Key="RowHover" Color="#EFF1F4"/>
+                    <SolidColorBrush x:Key="RowSelected" Color="#FBF6EA"/>
+                    <SolidColorBrush x:Key="TrackBackground" Color="#E6E9EE"/>
+                    <SolidColorBrush x:Key="DisabledBackground" Color="#E9ECF0"/>
+                    <SolidColorBrush x:Key="DisabledText" Color="#7E8797"/>
+                    <SolidColorBrush x:Key="SoftBackground" Color="#E6ECF5"/>
+                    <SolidColorBrush x:Key="SoftHover" Color="#D8E1EF"/>
+                    <SolidColorBrush x:Key="SoftText" Color="#34497A"/>
+                    <SolidColorBrush x:Key="DangerBackground" Color="#F8E8E7"/>
+                    <SolidColorBrush x:Key="DangerText" Color="#A9473F"/>
+                    <SolidColorBrush x:Key="ConfirmBackground" Color="#FBF1F0"/>
+                    <SolidColorBrush x:Key="ConfirmBorder" Color="#EDCFCC"/>
+                    <SolidColorBrush x:Key="ConfirmText" Color="#93433C"/>
+                    <SolidColorBrush x:Key="CloudBackground" Color="#EEF2F8"/>
+                    <SolidColorBrush x:Key="CloudBorder" Color="#D3DCEA"/>
+                    <SolidColorBrush x:Key="CloudText" Color="#3A4E78"/>
+                    <SolidColorBrush x:Key="TotalCardBackground" Color="#2B3650"/>
+                    <SolidColorBrush x:Key="ErrorText" Color="#A63A32"/>
+                    <SolidColorBrush x:Key="UrgentBackground" Color="#FBE4E2"/>
+                    <SolidColorBrush x:Key="UrgentBorder" Color="#EDC6C2"/>
+                    <SolidColorBrush x:Key="UrgentText" Color="#9B2C24"/>
+                    <SolidColorBrush x:Key="InputBorder" Color="#D5DAE2"/>
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBackground" Color="#161C29"/>
+                    <SolidColorBrush x:Key="CardBackground" Color="#1D2535"/>
+                    <SolidColorBrush x:Key="CardBorder" Color="#2A3447"/>
+                    <SolidColorBrush x:Key="HeaderBackground" Color="#121826"/>
+                    <SolidColorBrush x:Key="Gold" Color="#D8B66A"/>
+                    <SolidColorBrush x:Key="GoldHover" Color="#CBA75A"/>
+                    <SolidColorBrush x:Key="TextPrimary" Color="#DCE1E8"/>
+                    <SolidColorBrush x:Key="TextSecondary" Color="#A9B2C0"/>
+                    <SolidColorBrush x:Key="TextMuted" Color="#8D97A8"/>
+                    <SolidColorBrush x:Key="RowBackground" Color="#222B3D"/>
+                    <SolidColorBrush x:Key="RowHover" Color="#283246"/>
+                    <SolidColorBrush x:Key="RowSelected" Color="#2C2D2B"/>
+                    <SolidColorBrush x:Key="TrackBackground" Color="#2A3447"/>
+                    <SolidColorBrush x:Key="DisabledBackground" Color="#252E40"/>
+                    <SolidColorBrush x:Key="DisabledText" Color="#7A8496"/>
+                    <SolidColorBrush x:Key="SoftBackground" Color="#2A3A5C"/>
+                    <SolidColorBrush x:Key="SoftHover" Color="#33466D"/>
+                    <SolidColorBrush x:Key="SoftText" Color="#C9D5EA"/>
+                    <SolidColorBrush x:Key="DangerBackground" Color="#3A2529"/>
+                    <SolidColorBrush x:Key="DangerText" Color="#E3A39C"/>
+                    <SolidColorBrush x:Key="ConfirmBackground" Color="#2E2228"/>
+                    <SolidColorBrush x:Key="ConfirmBorder" Color="#5A3439"/>
+                    <SolidColorBrush x:Key="ConfirmText" Color="#E3A39C"/>
+                    <SolidColorBrush x:Key="CloudBackground" Color="#1F2A40"/>
+                    <SolidColorBrush x:Key="CloudBorder" Color="#2F3F5E"/>
+                    <SolidColorBrush x:Key="CloudText" Color="#B8C6DE"/>
+                    <SolidColorBrush x:Key="TotalCardBackground" Color="#222D44"/>
+                    <SolidColorBrush x:Key="ErrorText" Color="#F2B8B2"/>
+                    <SolidColorBrush x:Key="UrgentBackground" Color="#3A2428"/>
+                    <SolidColorBrush x:Key="UrgentBorder" Color="#6A3A3E"/>
+                    <SolidColorBrush x:Key="UrgentText" Color="#F2B8B2"/>
+                    <SolidColorBrush x:Key="InputBorder" Color="#34405A"/>
+                </ResourceDictionary>
+
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- ============ İKONLAR (Material Design Icons) ============ -->
+            <StreamGeometry x:Key="IconShield">M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1Z</StreamGeometry>
+            <StreamGeometry x:Key="IconSearch">M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z</StreamGeometry>
+            <StreamGeometry x:Key="IconPlus">M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z</StreamGeometry>
+            <StreamGeometry x:Key="IconCheck">M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z</StreamGeometry>
+            <StreamGeometry x:Key="IconSave">M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z</StreamGeometry>
+            <StreamGeometry x:Key="IconDelete">M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z</StreamGeometry>
+            <StreamGeometry x:Key="IconClose">M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z</StreamGeometry>
+            <StreamGeometry x:Key="IconCloud">M19.35,10.03C18.67,6.59 15.64,4 12,4C9.11,4 6.6,5.64 5.35,8.03C2.34,8.36 0,10.9 0,14A6,6 0 0,0 6,20H19A5,5 0 0,0 24,15C24,12.36 21.95,10.22 19.35,10.03Z</StreamGeometry>
+            <StreamGeometry x:Key="IconDownload">M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z</StreamGeometry>
+            <StreamGeometry x:Key="IconAlert">M13,14H11V9H13M13,18H11V16H13M1,21H23L12,2L1,21Z</StreamGeometry>
+            <StreamGeometry x:Key="IconCalendar">M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z</StreamGeometry>
+            <StreamGeometry x:Key="IconClock">M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z</StreamGeometry>
+            <StreamGeometry x:Key="IconMoon">M12,3C7.03,3 3,7.03 3,12C3,16.97 7.03,21 12,21C16.97,21 21,16.97 21,12C21,11.54 20.96,11.08 20.9,10.64C19.92,12.01 18.32,12.9 16.5,12.9C13.52,12.9 11.1,10.48 11.1,7.5C11.1,5.69 11.99,4.08 13.36,3.1C12.92,3.04 12.46,3 12,3Z</StreamGeometry>
+            <StreamGeometry x:Key="IconPie">M11,2V22C5.9,21.5 2,17.2 2,12C2,6.8 5.9,2.5 11,2M13,2V11H22C21.5,6.2 17.8,2.5 13,2M13,13V22C17.7,21.5 21.5,17.8 22,13H13Z</StreamGeometry>
+            <StreamGeometry x:Key="IconEdit">M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z</StreamGeometry>
+            <StreamGeometry x:Key="IconExport">M2,12H4V17H20V12H22V17A2,2 0 0,1 20,19H4A2,2 0 0,1 2,17V12M12,2L6.46,7.46L7.88,8.88L11,5.75V15H13V5.75L16.13,8.88L17.55,7.45L12,2Z</StreamGeometry>
+            <StreamGeometry x:Key="IconUndo">M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z</StreamGeometry>
+            <StreamGeometry x:Key="IconWallet">M21,18V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5A2,2 0 0,1 5,3H19A2,2 0 0,1 21,5V6H12C10.89,6 10,6.9 10,8V16A2,2 0 0,0 12,18M12,16H22V8H12M16,13.5A1.5,1.5 0 0,1 14.5,12A1.5,1.5 0 0,1 16,10.5A1.5,1.5 0 0,1 17.5,12A1.5,1.5 0 0,1 16,13.5Z</StreamGeometry>
+            <StreamGeometry x:Key="IconBulb">M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z</StreamGeometry>
+            <StreamGeometry x:Key="IconInbox">M19,15H15A3,3 0 0,1 12,18A3,3 0 0,1 9,15H5V5H19M19,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z</StreamGeometry>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- ============ Genel ============ -->
+        <Style Selector="TextBox">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,7"/>
+        </Style>
+        <Style Selector="ProgressBar">
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+
+        <!-- Butonlardaki ikonlar -->
+        <Style Selector="Button PathIcon">
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Height" Value="14"/>
+        </Style>
+
+        <!-- Yazı kutusuna tıklanınca altın kenarlık -->
+        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource Gold}"/>
+        </Style>
+
+        <!-- Başlık yanındaki küçük ikon kutusu -->
+        <Style Selector="Border.iconbox">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Background" Value="{DynamicResource SoftBackground}"/>
+        </Style>
+        <Style Selector="Border.iconbox PathIcon">
+            <Setter Property="Width" Value="15"/>
+            <Setter Property="Height" Value="15"/>
+            <Setter Property="Foreground" Value="{DynamicResource SoftText}"/>
+        </Style>
+
+        <!-- Alan altındaki kırmızı hata yazısı -->
+        <Style Selector="TextBlock.error">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource ErrorText}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="2,2,0,0"/>
+        </Style>
+        <Style Selector="TextBox, ComboBox, CalendarDatePicker">
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}"/>
+        </Style>
+        <Style Selector="CalendarDatePicker">
+            <Setter Property="CornerRadius" Value="8"/>
+        </Style>
+
+        <!-- Kart görünümü -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="BoxShadow" Value="0 2 10 0 #0D1E293B"/>
+        </Style>
+
+        <!-- Yazı stilleri -->
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+        </Style>
+        <Style Selector="TextBlock.primary">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        </Style>
+        <Style Selector="TextBlock.secondary">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+        </Style>
+
+        <!-- ============ Butonlar ============ -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="16,9"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- Ana buton (Ekle): altın -->
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource Gold}"/>
+            <Setter Property="Foreground" Value="#1F2A3D"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GoldHover}"/>
+            <Setter Property="Foreground" Value="#1F2A3D"/>
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#B88E34"/>
+            <Setter Property="Foreground" Value="#1F2A3D"/>
+        </Style>
+        <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DisabledBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DisabledText}"/>
+        </Style>
+
+        <!-- Yumuşak buton (Güncelle): lacivert tonu -->
+        <Style Selector="Button.soft">
+            <Setter Property="Background" Value="{DynamicResource SoftBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SoftText}"/>
+        </Style>
+        <Style Selector="Button.soft:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SoftHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SoftText}"/>
+        </Style>
+        <Style Selector="Button.soft:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#3E5486"/>
+            <Setter Property="Foreground" Value="#F1F4F9"/>
+        </Style>
+        <Style Selector="Button.soft:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DisabledBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DisabledText}"/>
+        </Style>
+
+        <!-- Tehlikeli buton (Sil): kırmızı -->
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="{DynamicResource DangerBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DangerText}"/>
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#C2574F"/>
+            <Setter Property="Foreground" Value="#FBF4F3"/>
+        </Style>
+        <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#A9473F"/>
+            <Setter Property="Foreground" Value="#FBF4F3"/>
+        </Style>
+        <Style Selector="Button.danger:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource DisabledBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DisabledText}"/>
+        </Style>
+
+        <!-- Kenarlıklı buton (Yeni kayıt, Temizle, Vazgeç) -->
+        <Style Selector="Button.outline">
+            <Setter Property="Background" Value="{DynamicResource CardBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Button.outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RowHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Gold}"/>
+        </Style>
+
+        <!-- ============ Liste satırları ============ -->
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="{DynamicResource RowBackground}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RowHover}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}"/>
+        </Style>
+        <!-- Seçili satır: altın çerçeve -->
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RowSelected}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Gold}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RowSelected}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Gold}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RowSelected}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Gold}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource RowSelected}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Gold}"/>
+        </Style>
+    </Application.Styles>
+</Application>
